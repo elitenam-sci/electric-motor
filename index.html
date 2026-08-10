@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>간이 발전기 탐구 활동지 — 자석의 운동으로 만든 전기 에너지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+  :root{
+    --night:#0E1526; --surface:#172038; --surface-2:#1F2A48; --line:#2C3859;
+    --copper:#C0763C; --copper-lite:#E0A76B; --amber:#FFC94D;
+    --pole-n:#E2554B; --pole-s:#4A7DE0;
+    --text:#EAEEF9; --muted:#93A0C0;
+    --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--night);color:var(--text);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 72% 34%, rgba(255,201,77,.30), transparent 58%);opacity:0;transition:opacity .08s linear}
+  .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 22px 110px}
+
+  .eyebrow{font-size:12.5px;letter-spacing:.13em;color:var(--copper-lite);font-weight:600;margin:0 0 12px}
+  h1{font-size:clamp(28px,5vw,42px);line-height:1.18;margin:0 0 10px;font-weight:800;letter-spacing:-.025em}
+  h1 em{font-style:normal;color:var(--amber)}
+  .lede{color:var(--muted);font-size:15.5px;margin:0;max-width:54ch}
+
+  /* 학생 정보 */
+  .idbar{display:grid;grid-template-columns:1fr;gap:12px;margin-top:26px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  @media(min-width:620px){.idbar{grid-template-columns:repeat(3,1fr)}}
+  .idbar label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.04em}
+  .idbar input{width:100%;background:#0B1120;border:1px solid var(--line);border-radius:9px;
+    padding:10px 12px;color:var(--text);font:inherit;font-size:15px}
+  .idbar input::placeholder{color:#5D6889}
+
+  /* 진행 표시 */
+  .track{display:flex;gap:6px;margin:24px 0 0}
+  .track span{flex:1;height:4px;border-radius:99px;background:var(--line);transition:background .3s}
+  .track span.on{background:var(--amber)}
+  .track-cap{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  .track-cap b{font-weight:600}
+  .track-cap b.on{color:var(--amber)}
+
+  .step{margin-top:34px;border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:26px 24px;transition:opacity .35s, filter .35s}
+  .step[data-locked="true"]{opacity:.45;filter:saturate(.35)}
+  .step[data-locked="true"] .body{display:none}
+  .step-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .step-num{font-family:var(--mono);font-size:12px;color:var(--copper-lite);border:1px solid var(--copper);
+    border-radius:99px;padding:2px 10px;flex:none}
+  h2{font-size:21px;margin:0;font-weight:700;letter-spacing:-.01em}
+  .time{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
+  .step-note{width:100%;color:var(--muted);font-size:14px;margin:8px 0 0}
+  .open-now{background:none;border:0;color:var(--copper-lite);font:inherit;font-size:13px;
+    text-decoration:underline;cursor:pointer;padding:0;margin-left:8px}
+  .body{margin-top:20px}
+
+  .q{font-size:17px;font-weight:600;margin:0 0 14px}
+  .q .n{font-family:var(--mono);color:var(--copper-lite);font-size:14px;margin-right:8px}
+  .choices{display:grid;gap:9px;margin-bottom:26px}
+  .choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface-2);
+    color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px 16px;font:inherit;
+    font-size:15.5px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+  .choice:hover{border-color:var(--copper);transform:translateX(3px)}
+  .choice .mark{width:21px;height:21px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+  .choice[aria-pressed="true"]{border-color:var(--amber);background:#232F52}
+  .choice[aria-pressed="true"] .mark{border-color:var(--amber)}
+  .choice[aria-pressed="true"] .mark::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--amber)}
+  .after-pick{margin:6px 0 0;color:var(--amber);font-size:14.5px;display:none}
+
+  .rig{background:#0B1120;border:1px solid var(--line);border-radius:14px;padding:8px 6px 4px;margin-bottom:18px}
+  .rig svg{display:block;width:100%;height:auto}
+  .controls{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:700px){.controls{grid-template-columns:1.3fr 1fr}}
+  .panel{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .panel h3{margin:0 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.07em;color:var(--muted)}
+  label.slide{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  input[type=range]{width:100%;accent-color:var(--amber);height:26px;cursor:pointer}
+  .presets{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .preset{flex:1;min-width:66px;background:transparent;color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer;transition:.16s}
+  .preset:hover{border-color:var(--copper);color:var(--copper-lite)}
+  .preset[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:#150E06;font-weight:700}
+  .ghost{width:100%;margin-top:10px;background:transparent;color:var(--copper-lite);border:1px dashed var(--copper);
+    border-radius:9px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+  .ghost:hover{background:#22192E}
+  .readout{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+  .readout .k{font-size:13.5px;color:var(--muted)}
+  .readout .v{font-family:var(--mono);font-size:19px;color:var(--amber);font-weight:600}
+  .bar{position:relative;height:15px;border-radius:99px;background:#0B1120;border:1px solid var(--line);
+    overflow:hidden;margin:2px 0 4px}
+  .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#7A4E1E,#C0763C 45%,#FFC94D)}
+  .bar u{position:absolute;top:0;bottom:0;width:2px;left:0;background:#FFFFFF;opacity:.9;text-decoration:none}
+  .barcap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin:0 0 12px}
+  #scope{display:block;width:100%;height:78px;border-radius:8px;background:#0B1120;border:1px solid var(--line)}
+  .scope-cap{font-size:12px;color:var(--muted);margin:7px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:34px}
+  .chip{font-family:var(--mono);font-size:13px;background:#0B1120;border:1px solid var(--line);
+    border-radius:8px;padding:6px 11px;color:var(--copper-lite)}
+  .chip b{color:var(--amber);font-weight:600}
+  .empty{color:var(--muted);font-size:13.5px;font-family:var(--sans)}
+
+  /* 만들기 */
+  .kit{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+  .kit li{font-size:13.5px;background:#0B1120;border:1px solid var(--line);border-radius:8px;padding:6px 11px;color:var(--muted)}
+  .check{display:grid;gap:9px}
+  .check label{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:11px;padding:13px 15px;cursor:pointer;font-size:15px;transition:border-color .18s}
+  .check label:hover{border-color:var(--copper)}
+  .check input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--amber);flex:none}
+  .check .idx{font-family:var(--mono);color:var(--copper-lite);font-size:13.5px;margin-right:6px}
+  .warn{margin:16px 0 0;font-size:13.5px;color:var(--copper-lite);border-left:3px solid var(--copper);padding-left:12px}
+
+  /* 서술형 */
+  .qa{margin-bottom:24px}
+  .hint{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+  textarea{width:100%;min-height:104px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:13px 15px;font:inherit;font-size:15.5px;resize:vertical}
+  textarea::placeholder{color:#5D6889}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;margin:5px 2px 0}
+  .count.ok{color:var(--amber)}
+  .selfeval{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+  .se{flex:1;min-width:130px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+    border-radius:11px;padding:12px;font:inherit;font-size:14.5px;cursor:pointer;transition:.16s}
+  .se:hover{border-color:var(--copper)}
+  .se[aria-pressed="true"]{border-color:var(--amber);background:#232F52;color:var(--amber);font-weight:600}
+
+  .submit{margin-top:30px;border:1px solid var(--copper);border-radius:16px;background:#1A1426;padding:24px}
+  .submit h2{margin-bottom:8px}
+  .submit p{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+  .btn{background:var(--amber);color:#191002;border:0;border-radius:11px;padding:14px 26px;font:inherit;
+    font-size:16px;font-weight:700;cursor:pointer;transition:.16s}
+  .btn:hover{background:#FFD979}
+  .btn:disabled{background:#3A4467;color:#7C88AB;cursor:not-allowed}
+  .todo{margin:14px 0 0;font-size:13.5px;color:var(--copper-lite);min-height:20px}
+
+  footer{margin-top:40px;color:#6C7897;font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}.ambient{display:none}}
+
+  /* ================= 인쇄(PDF) ================= */
+  #report{display:none}
+  @media print{
+    @page{size:A4;margin:15mm 14mm}
+    html,body{background:#fff !important;color:#111 !important}
+    .ambient,.wrap{display:none !important}
+    #report{display:block;font-family:var(--sans);color:#111;font-size:11pt;line-height:1.55}
+    #report .rhead{border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:14px}
+    #report .rtitle{font-size:17pt;font-weight:800;margin:0 0 4px}
+    #report .rsub{font-size:10pt;color:#555;margin:0}
+    #report .rid{display:flex;gap:22px;flex-wrap:wrap;font-size:11pt;margin:0 0 18px}
+    #report .rid span{border-bottom:1px solid #999;padding:2px 14px 2px 0;min-width:110px}
+    #report h3{font-size:12pt;margin:18px 0 8px;padding:5px 9px;background:#EFEFEF;border-radius:3px}
+    #report .row{margin:0 0 7px}
+    #report .lbl{font-weight:700}
+    #report table{width:100%;border-collapse:collapse;font-size:10.5pt;margin:4px 0 0}
+    #report th,#report td{border:1px solid #BBB;padding:5px 8px;text-align:left}
+    #report th{background:#F4F4F4;font-weight:700}
+    #report .ans{border:1px solid #BBB;border-radius:3px;padding:9px 11px;min-height:52px;
+      white-space:pre-wrap;margin:0 0 12px;background:#FCFCFC}
+    #report .qtext{font-weight:700;margin:0 0 5px}
+    #report .rfoot{margin-top:22px;border-top:1px solid #CCC;padding-top:8px;font-size:9pt;color:#666}
+    #report .pagebreak{page-break-before:always}
+  }
+</style>
+</head>
+<body>
+<div class="ambient" id="ambient"></div>
+
+<div class="wrap">
+  <p class="eyebrow">Ⅵ. 에너지 전환과 보존 · 2-① 자석의 운동으로 만든 전기 에너지 · 교과서 208쪽</p>
+  <h1>간이 발전기, <em>흔들면 왜 불이 켜질까?</em></h1>
+  <p class="lede">예측하고, 화면으로 확인하고, 직접 만든 뒤 설명을 써서 PDF로 제출하는 활동지입니다.</p>
+
+  <div class="idbar">
+    <div><label for="sid">학번</label><input id="sid" inputmode="numeric" placeholder="30112"></div>
+    <div><label for="name">이름</label><input id="name" placeholder="홍길동"></div>
+    <div><label for="date">날짜</label><input id="date" placeholder="2026-08-10"></div>
+  </div>
+
+  <div class="track" id="track"><span class="on"></span><span></span><span></span><span></span></div>
+  <div class="track-cap" id="trackCap">
+    <b class="on">예측</b><b>확인</b><b>만들기</b><b>설명</b>
+  </div>
+
+  <!-- ========== 1 예측 ========== -->
+  <section class="step" id="s1" data-locked="false">
+    <div class="step-head">
+      <span class="step-num">1</span><h2>예측하기</h2><span class="time">약 3분</span>
+      <p class="step-note">아직 실험하지 않았습니다. 지금 생각한 대로 고르면 됩니다. 틀려도 괜찮습니다.</p>
+    </div>
+    <div class="body">
+      <p class="q"><span class="n">예측 1</span>코일이 감긴 관 속에 자석이 들어 있습니다. 관을 <b>더 빠르게</b> 흔들면 발광 다이오드의 불빛은 어떻게 될까요?</p>
+      <div class="choices" data-group="p1">
+        <button class="choice" aria-pressed="false" data-key="더 밝아진다"><span class="mark"></span>더 밝아진다</button>
+        <button class="choice" aria-pressed="false" data-key="밝기가 변하지 않는다"><span class="mark"></span>밝기가 변하지 않는다</button>
+        <button class="choice" aria-pressed="false" data-key="더 어두워진다"><span class="mark"></span>더 어두워진다</button>
+        <button class="choice" aria-pressed="false" data-key="아예 켜지지 않는다"><span class="mark"></span>아예 켜지지 않는다</button>
+      </div>
+
+      <p class="q"><span class="n">예측 2</span>자석을 코일 한가운데에 넣고 <b>가만히</b> 두면 불빛은 어떻게 될까요?</p>
+      <div class="choices" data-group="p2">
+        <button class="choice" aria-pressed="false" data-key="계속 켜져 있다"><span class="mark"></span>계속 켜져 있다</button>
+        <button class="choice" aria-pressed="false" data-key="꺼진다"><span class="mark"></span>꺼진다</button>
+        <button class="choice" aria-pressed="false" data-key="점점 밝아진다"><span class="mark"></span>점점 밝아진다</button>
+      </div>
+      <p class="q"><span class="n">예측 3</span>같은 빠르기로 흔들 때, 코일을 <b>더 많이</b> 감으면 전류의 세기는 어떻게 될까요?</p>
+      <div class="choices" data-group="p3">
+        <button class="choice" aria-pressed="false" data-key="더 세진다"><span class="mark"></span>더 세진다</button>
+        <button class="choice" aria-pressed="false" data-key="변하지 않는다"><span class="mark"></span>변하지 않는다</button>
+        <button class="choice" aria-pressed="false" data-key="더 약해진다"><span class="mark"></span>더 약해진다</button>
+      </div>
+      <p class="after-pick" id="afterPick">예측을 기록했습니다. 이제 아래에서 직접 확인해 보세요. ↓</p>
+    </div>
+  </section>
+
+  <!-- ========== 2 확인 ========== -->
+  <section class="step" id="s2" data-locked="true">
+    <div class="step-head">
+      <span class="step-num">2</span><h2>화면으로 확인하기</h2><span class="time">약 7분</span>
+      <p class="step-note" id="s2note">세 가지 예측을 모두 고르면 열립니다.<button class="open-now" data-open="s2">지금 열기</button></p>
+    </div>
+    <div class="body">
+      <div class="rig">
+        <svg viewBox="0 0 600 250" role="img" aria-label="코일이 감긴 관 속에서 자석이 좌우로 움직이고 연결된 발광 다이오드가 빛나는 간이 발전기">
+          <defs><radialGradient id="glow">
+            <stop offset="0%" stop-color="#FFC94D" stop-opacity=".95"/>
+            <stop offset="45%" stop-color="#FFC94D" stop-opacity=".28"/>
+            <stop offset="100%" stop-color="#FFC94D" stop-opacity="0"/>
+          </radialGradient></defs>
+          <rect x="70" y="78" width="460" height="64" rx="14" fill="#131C33" stroke="#2C3859" stroke-width="2"/>
+          <rect x="64" y="70" width="14" height="80" rx="5" fill="#222E4D" stroke="#2C3859" stroke-width="2"/>
+          <rect x="522" y="70" width="14" height="80" rx="5" fill="#222E4D" stroke="#2C3859" stroke-width="2"/>
+          <g id="magnet">
+            <rect x="-22" y="-22" width="22" height="44" rx="3" fill="#E2554B"/>
+            <rect x="0" y="-22" width="22" height="44" rx="3" fill="#4A7DE0"/>
+            <text x="-11" y="6" font-size="15" font-weight="700" fill="#fff" text-anchor="middle" font-family="ui-monospace,monospace">N</text>
+            <text x="11" y="6" font-size="15" font-weight="700" fill="#fff" text-anchor="middle" font-family="ui-monospace,monospace">S</text>
+          </g>
+          <g id="coil" stroke="#C0763C" stroke-width="3.4" fill="none" stroke-linecap="round"></g>
+          <path d="M228 148 V196 H430" stroke="#C0763C" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <path d="M372 148 V216 H452 V206" stroke="#C0763C" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <circle id="ledGlow" cx="443" cy="196" r="78" fill="url(#glow)" opacity="0"/>
+          <circle cx="443" cy="196" r="13" fill="#2A3554" stroke="#4A5878" stroke-width="2"/>
+          <circle id="ledCore" cx="443" cy="196" r="9" fill="#FFC94D" opacity=".12"/>
+          <circle id="ledHot" cx="443" cy="196" r="5" fill="#FFFFFF" opacity="0"/>
+          <text x="300" y="58" font-size="13" fill="#93A0C0" text-anchor="middle" font-family="Pretendard,sans-serif">코일 (에나멜선)</text>
+          <text x="497" y="200" font-size="13" fill="#93A0C0" font-family="Pretendard,sans-serif">LED</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <div class="panel">
+          <h3>흔들기</h3>
+          <label class="slide" for="speed">흔드는 빠르기 — <span id="speedLabel">멈춤</span></label>
+          <input type="range" id="speed" min="0" max="10" step="1" value="0">
+          <div class="presets" id="speedBtns">
+            <button class="preset" data-v="0" aria-pressed="true">멈춤</button>
+            <button class="preset" data-v="3" aria-pressed="false">느리게</button>
+            <button class="preset" data-v="6" aria-pressed="false">보통</button>
+            <button class="preset" data-v="10" aria-pressed="false">빠르게</button>
+          </div>
+          <label class="slide" style="margin-top:16px">코일 감은 수 — <span id="turnLabel">20회</span></label>
+          <div class="presets" id="turnBtns">
+            <button class="preset" data-t="10" aria-pressed="false">10회</button>
+            <button class="preset" data-t="20" aria-pressed="true">20회</button>
+            <button class="preset" data-t="30" aria-pressed="false">30회</button>
+          </div>
+          <p class="scope-cap" style="margin:9px 0 0">빠르기를 그대로 두고 감은 수만 바꿔야 무엇 때문에 달라졌는지 알 수 있습니다.</p>
+          <button class="ghost" id="center">자석을 코일 한가운데에 멈춰 놓기 → 예측 2 확인</button>
+        </div>
+        <div class="panel">
+          <h3>측정값</h3>
+          <div class="readout"><span class="k">지금 전류의 세기</span><span class="v" id="nowI">0</span></div>
+          <div class="readout"><span class="k">가장 셌던 전류</span><span class="v" id="maxI">0</span></div>
+          <div class="readout"><span class="k">왕복 횟수</span><span class="v" id="cycles">0</span></div>
+          <div class="readout" style="margin-bottom:4px"><span class="k">LED 밝기</span><span class="v" id="brightV">0</span></div>
+          <div class="bar"><i id="barFill"></i><u id="barPeak"></u></div>
+          <div class="barcap"><span>어둡다</span><span>흰 선 = 이 빠르기의 최고 밝기</span><span>밝다</span></div>
+          <canvas id="scope" width="600" height="156" aria-label="시간에 따른 전류 변화 그래프"></canvas>
+          <p class="scope-cap">가로축은 시간, 세로축은 전류. 위아래로 오가는 것은 전류의 방향이 바뀐다는 뜻입니다.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h3>관찰 기록 — 조건별로 가장 셌던 전류 (상댓값 0~100)</h3>
+        <div class="chips" id="chips"><span class="empty">느리게·빠르게를 모두 해 보고, 감은 수도 바꿔 보세요.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3 만들기 ========== -->
+  <section class="step" id="s3" data-locked="true">
+    <div class="step-head">
+      <span class="step-num">3</span><h2>직접 만들기</h2><span class="time">약 20분</span>
+      <p class="step-note" id="s3note">느리게와 빠르게를 모두 확인하면 열립니다.<button class="open-now" data-open="s3">지금 열기</button></p>
+    </div>
+    <div class="body">
+      <ul class="kit">
+        <li>플라스틱 관</li><li>에나멜선</li><li>네오디뮴 자석</li><li>발광 다이오드</li><li>사포</li><li>마개</li><li>셀로판테이프</li>
+      </ul>
+      <div class="check" id="build">
+        <label><input type="checkbox" data-step="1"><span><span class="idx">①</span>플라스틱 관에 에나멜선을 촘촘히 감아 코일을 만들고, 에나멜선의 양 끝을 <b>사포로 문질러</b> 겉면을 벗겼다.</span></label>
+        <label><input type="checkbox" data-step="2"><span><span class="idx">②</span>에나멜선의 양 끝을 발광 다이오드의 두 다리에 각각 연결했다.</span></label>
+        <label><input type="checkbox" data-step="3"><span><span class="idx">③</span>플라스틱 관에 자석을 넣고 양쪽 끝을 마개로 막았다.</span></label>
+        <label><input type="checkbox" data-step="4"><span><span class="idx">④</span>관을 흔들어 <b>불이 켜지는 것을 확인</b>했다.</span></label>
+      </div>
+      <p class="warn">에나멜선을 벗기지 않으면 전류가 흐르지 않습니다. 자석은 강하므로 손가락이 끼이지 않게 조심하고, 전자기기·카드와 멀리 두세요.</p>
+
+      <div class="qa" style="margin-top:22px">
+        <p class="q"><span class="n">관찰</span>어떻게 흔들었을 때 불이 가장 밝았나요?</p>
+        <textarea id="obs" data-min="15" placeholder="예: 관을 길이 방향으로 …"></textarea>
+        <p class="count" data-for="obs">0자</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4 설명 ========== -->
+  <section class="step" id="s4" data-locked="true">
+    <div class="step-head">
+      <span class="step-num">4</span><h2>설명하기</h2><span class="time">약 8분</span>
+      <p class="step-note" id="s4note">만들기 ①~④를 모두 확인하면 열립니다.<button class="open-now" data-open="s4">지금 열기</button></p>
+    </div>
+    <div class="body">
+      <div class="qa">
+        <p class="q"><span class="n">서술 1</span>간이 발전기를 흔들 때 어떤 에너지가 어떤 에너지로 전환되는지 쓰시오.</p>
+        <p class="hint">‘자석’, ‘코일’, ‘역학적 에너지’, ‘전기 에너지’라는 말을 넣어 한두 문장으로 씁니다.</p>
+        <textarea id="a1" data-min="30" placeholder="관을 흔들면 자석이 …"></textarea>
+        <p class="count" data-for="a1">0자</p>
+      </div>
+      <div class="qa">
+        <p class="q"><span class="n">서술 2</span>간이 발전기에서 더 <b>센 전류</b>를 만드는 방법을 <b>두 가지</b> 쓰고, 그렇게 되는 까닭을 설명하시오.</p>
+        <p class="hint">2단계에서 기록한 조건별 전류값을 근거로 들면 좋습니다. 한 가지는 에너지 전환과 관련지어 설명해 보세요.</p>
+        <textarea id="a2" data-min="30" placeholder="자석이 코일 사이를 …"></textarea>
+        <p class="count" data-for="a2">0자</p>
+      </div>
+      <div class="qa">
+        <p class="q"><span class="n">서술 3</span>풍력 발전기는 선풍기와 무엇이 다른지 에너지 전환의 방향으로 비교하여 설명하시오.</p>
+        <p class="hint">둘 다 날개가 돌아가지만, 에너지가 바뀌는 방향은 반대입니다.</p>
+        <textarea id="a3" data-min="30" placeholder="선풍기는 …, 풍력 발전기는 …"></textarea>
+        <p class="count" data-for="a3">0자</p>
+      </div>
+      <div class="qa" style="margin-bottom:0">
+        <p class="q"><span class="n">자기평가</span>발전기에서 전기 에너지가 만들어지는 원리를 얼마나 이해했나요?</p>
+        <div class="selfeval" data-group="se">
+          <button class="se" aria-pressed="false" data-key="친구에게 설명할 수 있다">친구에게 설명할 수 있다</button>
+          <button class="se" aria-pressed="false" data-key="알겠지만 설명은 어렵다">알겠지만 설명은 어렵다</button>
+          <button class="se" aria-pressed="false" data-key="아직 잘 모르겠다">아직 잘 모르겠다</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 제출 ========== -->
+  <section class="submit">
+    <h2>PDF로 저장해서 제출하기</h2>
+    <p>버튼을 누르면 인쇄 창이 열립니다. 프린터 대신 <b>‘PDF로 저장’</b>을 고른 뒤, 저장된 파일을 과제로 제출하세요.</p>
+    <button class="btn" id="pdf" disabled>PDF로 저장하기</button>
+    <p class="todo" id="todo"></p>
+  </section>
+
+  <footer>
+    시뮬레이션은 수업용으로 단순화했습니다. 전류의 세기는 실제 단위가 아닌 상댓값(0~100)이고, 실제 발광 다이오드는 한쪽 방향의 전류에서만 빛나지만 여기서는 두 방향 모두 밝기로 나타냈습니다. LED 밝기는 눈에 남는 잔상까지 반영해 표시하므로, 순간 전류값과 정확히 같지는 않습니다.<br>
+    입력한 내용은 이 화면에만 있습니다. <b>PDF로 저장하기 전에 새로고침하거나 창을 닫으면 지워집니다.</b>
+  </footer>
+</div>
+
+<!-- ================= 인쇄용 보고서 ================= -->
+<div id="report">
+  <div class="rhead">
+    <p class="rtitle">간이 발전기 탐구 활동지</p>
+    <p class="rsub">Ⅵ. 에너지 전환과 보존 · 2-① 자석의 운동으로 만든 전기 에너지 (교과서 208쪽)</p>
+  </div>
+  <div class="rid">
+    <span>학번 <b id="rSid"></b></span>
+    <span>이름 <b id="rName"></b></span><span>날짜 <b id="rDate"></b></span>
+  </div>
+
+  <h3>1. 예측</h3>
+  <div class="row"><span class="lbl">빠르게 흔들면 불빛은?</span> <span id="rP1"></span></div>
+  <div class="row"><span class="lbl">자석을 가운데 두고 가만히 있으면?</span> <span id="rP2"></span></div>
+  <div class="row"><span class="lbl">코일을 더 많이 감으면?</span> <span id="rP3"></span></div>
+
+  <h3>2. 화면으로 확인한 결과</h3>
+  <table><thead><tr><th>코일 감은 수</th><th>흔드는 빠르기</th><th>가장 셌던 전류 (상댓값)</th></tr></thead>
+    <tbody id="rTable"></tbody></table>
+
+  <h3>3. 만들기</h3>
+  <div class="row" id="rBuild"></div>
+  <div class="row"><span class="lbl">어떻게 흔들었을 때 가장 밝았나</span></div>
+  <div class="ans" id="rObs"></div>
+
+  <h3>4. 설명</h3>
+  <p class="qtext">서술 1. 간이 발전기를 흔들 때 어떤 에너지가 어떤 에너지로 전환되는가?</p>
+  <div class="ans" id="rA1"></div>
+  <p class="qtext">서술 2. 더 센 전류를 만들려면 어떻게 해야 하는가? (에너지 전환과 관련지어)</p>
+  <div class="ans" id="rA2"></div>
+  <p class="qtext">서술 3. 풍력 발전기는 선풍기와 무엇이 다른가? (에너지 전환의 방향)</p>
+  <div class="ans" id="rA3"></div>
+  <div class="row"><span class="lbl">자기평가</span> <span id="rSe"></span></div>
+
+  <p class="rfoot">전류값은 시뮬레이션의 상댓값(0~100)이며 실제 단위가 아닙니다.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 코일 ---------- */
+  var coil = document.getElementById("coil");
+  var COIL_L = 158, COIL_X = 224;
+  function drawCoil(n){
+    while (coil.firstChild) coil.removeChild(coil.firstChild);
+    var gap = COIL_L / n;
+    for (var i = 0; i < n; i++) {
+      var x = COIL_X + i * gap + gap/2;
+      var p = document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d","M" + x.toFixed(1) + " 68 A 7 42 0 0 0 " + x.toFixed(1) + " 152");
+      coil.appendChild(p);
+    }
+    coil.setAttribute("stroke-width", n >= 30 ? "2.4" : (n <= 10 ? "4" : "3.4"));
+  }
+
+  /* ---------- 요소 ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var magnet=$("magnet"), ledGlow=$("ledGlow"), ledCore=$("ledCore"), ambient=$("ambient");
+  var speedEl=$("speed"), speedLbl=$("speedLabel");
+  var nowIEl=$("nowI"), maxIEl=$("maxI"), cycEl=$("cycles"), chipsEl=$("chips");
+  var scope=$("scope"), ctx=scope.getContext("2d");
+  var ledHot=$("ledHot"), barFill=$("barFill"), barPeak=$("barPeak"), brightV=$("brightV");
+
+  /* ---------- 상태 ---------- */
+  var CX=300, AMP=108, SIGMA=52, NORM=57, TURN0=20;
+  var phase=0, lastT=0, lastSide=0, halfTurns=0, maxAll=0, glowB=0, lastKey="";
+  var best={}, turns=20, picks={p1:null,p2:null,p3:null,se:null}, trace=new Array(190).fill(0);
+  var opened={s2:false,s3:false,s4:false};
+  var LABELS=["멈춤","아주 느리게","아주 느리게","느리게","느리게","보통","보통","조금 빠르게","빠르게","빠르게","아주 빠르게"];
+
+  /* ---------- 단계 열기 ---------- */
+  var STEP_NOTE = {
+    s2:"관을 흔들면서 예측이 맞는지 확인해 보세요.",
+    s3:"순서대로 만들고, 끝낸 항목을 체크하세요.",
+    s4:"만들면서 관찰한 것을 바탕으로 설명을 씁니다."
+  };
+  var TRACK_IDX = {s2:1, s3:2, s4:3};
+  function openStep(id, scroll){
+    if (opened[id]) return;
+    opened[id] = true;
+    $(id).setAttribute("data-locked","false");
+    $(id + "note").textContent = STEP_NOTE[id];
+    var bars = document.querySelectorAll("#track span");
+    var caps = document.querySelectorAll("#trackCap b");
+    bars[TRACK_IDX[id]].classList.add("on");
+    caps[TRACK_IDX[id]].classList.add("on");
+    if (scroll) setTimeout(function(){ $(id).scrollIntoView({behavior:"smooth",block:"start"}); }, 130);
+    updateSubmit();
+  }
+  document.querySelectorAll(".open-now").forEach(function(b){
+    b.addEventListener("click", function(){ openStep(b.getAttribute("data-open"), true); });
+  });
+
+  /* ---------- 선택형 ---------- */
+  document.querySelectorAll("[data-group]").forEach(function(group){
+    var g = group.getAttribute("data-group");
+    group.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+        btn.setAttribute("aria-pressed","true");
+        picks[g] = btn.getAttribute("data-key");
+        if (g === "p1" || g === "p2" || g === "p3") {
+          if (picks.p1 && picks.p2 && picks.p3) {
+            $("afterPick").style.display = "block";
+            openStep("s2", true);
+          }
+        }
+        updateSubmit();
+      });
+    });
+  });
+
+  /* ---------- 속도 ---------- */
+  var presets = document.querySelectorAll("#speedBtns .preset");
+  function setSpeed(v){
+    speedEl.value = String(v);
+    speedLbl.textContent = LABELS[v];
+    presets.forEach(function(p){ p.setAttribute("aria-pressed", String(Number(p.getAttribute("data-v")) === v)); });
+  }
+  speedEl.addEventListener("input", function(){ setSpeed(Number(speedEl.value)); });
+  presets.forEach(function(p){ p.addEventListener("click", function(){ setSpeed(Number(p.getAttribute("data-v"))); }); });
+  var turnBtns = document.querySelectorAll("#turnBtns .preset");
+  turnBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      turns = Number(b.getAttribute("data-t"));
+      turnBtns.forEach(function(x){ x.setAttribute("aria-pressed", String(Number(x.getAttribute("data-t")) === turns)); });
+      $("turnLabel").textContent = turns + "회";
+      drawCoil(turns);
+    });
+  });
+  $("center").addEventListener("click", function(){ setSpeed(0); phase = 0; });
+
+  /* ---------- 기록 ---------- */
+  function recKeys(){
+    return Object.keys(best).sort(function(a,b){
+      var A = a.split("-").map(Number), B = b.split("-").map(Number);
+      return A[0] - B[0] || A[1] - B[1];
+    });
+  }
+  function renderChips(){
+    var ks = recKeys();
+    if (!ks.length) return;
+    chipsEl.innerHTML = "";
+    ks.forEach(function(k){
+      var pr = k.split("-").map(Number);
+      var c = document.createElement("span");
+      c.className = "chip";
+      c.innerHTML = pr[0] + "회 · " + LABELS[pr[1]] + "(" + pr[1] + ") &nbsp;<b>" + Math.round(best[k]) + "</b>";
+      chipsEl.appendChild(c);
+    });
+  }
+  function checkOpen3(){
+    if (opened.s3) return;
+    var slow=false, fast=false;
+    Object.keys(best).forEach(function(k){
+      var l = Number(k.split("-")[1]);
+      if (l >= 1 && l <= 4 && best[k] > 1) slow = true;
+      if (l >= 7 && best[k] > 1) fast = true;
+    });
+    if (slow && fast) openStep("s3", false);
+  }
+
+  /* ---------- 만들기 체크 ---------- */
+  var boxes = document.querySelectorAll("#build input");
+  boxes.forEach(function(b){
+    b.addEventListener("change", function(){
+      var all = true;
+      boxes.forEach(function(x){ if (!x.checked) all = false; });
+      if (all) openStep("s4", true);
+      updateSubmit();
+    });
+  });
+
+  /* ---------- 글자 수 ---------- */
+  document.querySelectorAll("textarea").forEach(function(t){
+    var cap = document.querySelector('.count[data-for="' + t.id + '"]');
+    var min = Number(t.getAttribute("data-min") || 0);
+    t.addEventListener("input", function(){
+      var n = t.value.trim().length;
+      cap.textContent = n + "자";
+      cap.classList.toggle("ok", n >= min);
+      updateSubmit();
+    });
+  });
+
+  /* ---------- 제출 조건 ---------- */
+  function filled(id){ return $(id).value.trim().length >= Number($(id).getAttribute("data-min") || 0); }
+  function updateSubmit(){
+    var todo = [];
+    if (!$("sid").value.trim()) todo.push("학번");
+    if (!$("name").value.trim()) todo.push("이름");
+    if (!picks.p1 || !picks.p2 || !picks.p3) todo.push("예측 3가지");
+    if (!filled("a1") || !filled("a2") || !filled("a3")) todo.push("서술 1~3");
+    if (!picks.se) todo.push("자기평가");
+    var ok = todo.length === 0;
+    $("pdf").disabled = !ok;
+    $("todo").textContent = ok ? "모두 작성했습니다. 저장해서 제출하세요." : "아직 남았습니다 — " + todo.join(", ");
+  }
+  ["name","sid","date"].forEach(function(id){ $(id).addEventListener("input", updateSubmit); });
+
+  /* ---------- 보고서 채우기 ---------- */
+  function fillReport(){
+    $("rSid").textContent  = $("sid").value  || "";
+    $("rName").textContent = $("name").value || "";
+    $("rDate").textContent = $("date").value || "";
+    $("rP1").textContent = picks.p1 || "-";
+    $("rP2").textContent = picks.p2 || "-";
+    $("rP3").textContent = picks.p3 || "-";
+
+    var tb = $("rTable"); tb.innerHTML = "";
+    var ks = recKeys();
+    if (!ks.length) {
+      tb.innerHTML = "<tr><td colspan='3'>기록 없음</td></tr>";
+    } else {
+      ks.forEach(function(k){
+        var pr = k.split("-").map(Number);
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + pr[0] + "회</td><td>" + LABELS[pr[1]] + " (" + pr[1] + "단계)</td><td>" + Math.round(best[k]) + "</td>";
+        tb.appendChild(tr);
+      });
+    }
+    var done = 0;
+    boxes.forEach(function(b){ if (b.checked) done++; });
+    $("rBuild").innerHTML = "<span class='lbl'>만들기 단계 완료</span> " + done + " / 4";
+    $("rObs").textContent = $("obs").value || "";
+    $("rA1").textContent  = $("a1").value  || "";
+    $("rA2").textContent  = $("a2").value  || "";
+    $("rA3").textContent  = $("a3").value  || "";
+    $("rSe").textContent  = picks.se || "-";
+  }
+  $("pdf").addEventListener("click", function(){
+    fillReport();
+    var n = ($("sid").value + "_" + $("name").value).replace(/^_+|_+$/g,"");
+    document.title = "간이발전기_활동지_" + (n || "학생");
+    setTimeout(function(){ window.print(); }, 60);
+  });
+  window.addEventListener("beforeprint", fillReport);
+
+  /* ---------- 그래프 ---------- */
+  function drawScope(){
+    var w=scope.width, h=scope.height, mid=h/2;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="#2C3859"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke();
+    ctx.strokeStyle="#FFC94D"; ctx.lineWidth=2.2;
+    ctx.beginPath();
+    for (var i=0;i<trace.length;i++){
+      var x = i*(w/(trace.length-1));
+      var y = mid - trace[i]*(mid-8);
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+
+  /* ---------- 애니메이션 ---------- */
+  function frame(t){
+    if (!lastT) lastT = t;
+    var dt = Math.min((t-lastT)/1000, 0.05);
+    lastT = t;
+
+    var lv = Number(speedEl.value);
+    var f = lv * 0.34;
+    phase += 2*Math.PI*f*dt;
+    if (phase > 2*Math.PI) phase -= 2*Math.PI;
+
+    var x = CX + AMP*Math.sin(phase);
+    var v = AMP*2*Math.PI*f*Math.cos(phase);
+    magnet.setAttribute("transform","translate(" + x.toFixed(1) + ",110)");
+
+    var d = (x-CX)/SIGMA;
+    var flux = Math.exp(-d*d);
+    var dPhi = -2*(x-CX)/(SIGMA*SIGMA)*flux;
+    var emf = Math.max(-1, Math.min(1, -dPhi*v/NORM * (turns/TURN0)));
+    var mag = Math.abs(emf);
+
+    var side = x > CX ? 1 : -1;
+    if (lastSide === 0) lastSide = side;
+    if (side !== lastSide && f > 0){ halfTurns++; lastSide = side; }
+
+    // 잔상: 빠르게 흔들수록 번쩍임이 이어져 더 밝게 보인다
+    var decay = Math.exp(-dt/0.10);
+    glowB = Math.max(mag, glowB*decay);
+    var vis = Math.pow(glowB, 0.75);
+
+    ledGlow.setAttribute("r", (34 + 52*vis).toFixed(1));
+    ledGlow.setAttribute("opacity", (0.10 + vis*0.90).toFixed(3));
+    ledCore.setAttribute("opacity", (0.10 + vis*0.90).toFixed(3));
+    ledCore.setAttribute("r", (7.5 + 3.5*vis).toFixed(2));
+    ledHot.setAttribute("opacity", Math.max(0,(vis-0.45)/0.55*0.95).toFixed(3));
+    ambient.style.opacity = (vis*0.9).toFixed(3);
+
+    var key = turns + "-" + lv;
+    if (key !== lastKey){ lastKey = key; barPeak.style.left = "0%"; }
+    barFill.style.width = (vis*100).toFixed(1) + "%";
+    brightV.textContent = Math.round(vis*100);
+
+    var pct = mag*100;
+    nowIEl.textContent = Math.round(pct);
+    if (pct > maxAll){ maxAll = pct; maxIEl.textContent = Math.round(maxAll); }
+    cycEl.textContent = Math.floor(halfTurns/2);
+    if (lv > 0 && pct > (best[key]||0)){
+      best[key] = pct;
+      barPeak.style.left = Math.min(99, Math.pow(pct/100,0.75)*100).toFixed(1) + "%";
+      renderChips(); checkOpen3();
+    }
+
+    trace.push(emf); trace.shift();
+    drawScope();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 시작 ---------- */
+  (function initDate(){
+    var d = new Date();
+    var m = ("0"+(d.getMonth()+1)).slice(-2), day = ("0"+d.getDate()).slice(-2);
+    $("date").value = d.getFullYear() + "-" + m + "-" + day;
+  })();
+  drawCoil(turns);
+  setSpeed(0);
+  drawScope();
+  updateSubmit();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
